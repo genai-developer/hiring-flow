@@ -74,12 +74,12 @@ class AIService:
                 ]
             )
             
-            return response.choices[0].message.content
+            return response.choices[0].message.content or "No job description generated"
             
         except Exception as e:
             raise Exception(f"Error generating job description: {str(e)}")
     
-    def rank_resume(self, resume_content: str, job_data: Dict, criteria: Dict = None) -> Dict:
+    def rank_resume(self, resume_content: str, job_data: Dict, criteria: Optional[Dict] = None) -> Dict:
         """
         Rank a resume against job requirements using AI
         
@@ -153,7 +153,10 @@ class AIService:
             
             # Extract JSON from the response
             try:
-                ranking_data = json.loads(response_text)
+                if response_text:
+                    ranking_data = json.loads(response_text)
+                else:
+                    raise json.JSONDecodeError("Empty response", "", 0)
                 
                 # Validate required fields
                 required_fields = ['overall_score', 'skill_match', 'experience_match', 'education_match']
@@ -209,7 +212,7 @@ class AIService:
             ranking = self.rank_resume(
                 resume_data.get('content', ''),
                 job_data,
-                criteria
+                criteria or {}
             )
             ranking['candidate_id'] = resume_data.get('candidate_id')
             ranking['filename'] = resume_data.get('filename')

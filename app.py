@@ -11,7 +11,9 @@ import os
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from database.database import init_database
-from pages import open_position, openings, history
+from pages.open_position import show as show_open_position
+from pages.openings import show as show_openings  
+from pages.history import show as show_history
 
 # Page configuration
 st.set_page_config(
@@ -41,11 +43,11 @@ def main():
     
     # Route to appropriate page
     if page == "Open a Position":
-        open_position.show()
+        show_open_position()
     elif page == "Openings":
-        openings.show()
+        show_openings()
     elif page == "History":
-        history.show()
+        show_history()
 
 if __name__ == "__main__":
     main()
