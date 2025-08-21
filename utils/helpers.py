@@ -8,6 +8,40 @@ from datetime import datetime, timedelta
 from typing import Dict, List, Optional, Any
 import json
 import re
+import unicodedata
+
+def clean_text_for_database(text: str) -> str:
+    """
+    Clean text content to prevent database errors
+    
+    Args:
+        text: Raw text content
+        
+    Returns:
+        Cleaned text safe for database storage
+    """
+    if not text:
+        return ""
+    
+    # Remove NUL characters (0x00) and other control characters
+    text = text.replace('\x00', '')
+    
+    # Remove other problematic control characters but keep useful ones
+    text = ''.join(char for char in text if unicodedata.category(char)[0] != 'C' or char in '\n\r\t')
+    
+    # Normalize unicode characters
+    text = unicodedata.normalize('NFKC', text)
+    
+    # Remove excessive whitespace
+    text = re.sub(r'\s+', ' ', text)
+    text = text.strip()
+    
+    # Limit text length to prevent extremely large entries
+    max_length = 100000  # 100KB text limit
+    if len(text) > max_length:
+        text = text[:max_length] + "... [Text truncated for database storage]"
+    
+    return text
 
 def validate_email(email: str) -> bool:
     """

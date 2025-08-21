@@ -9,6 +9,7 @@ import PyPDF2
 import docx
 from pdfplumber import PDF
 import streamlit as st
+from utils.helpers import clean_text_for_database
 
 class ResumeParser:
     """Service for parsing resumes and extracting text content"""
@@ -36,7 +37,7 @@ class ResumeParser:
                         text += page_text + "\n"
                 
                 if text.strip():
-                    return text.strip()
+                    return clean_text_for_database(text)
             
             # Fallback to PyPDF2
             pdf_reader = PyPDF2.PdfReader(io.BytesIO(file_content))
@@ -47,7 +48,7 @@ class ResumeParser:
                 if page_text:
                     text += page_text + "\n"
             
-            return text.strip()
+            return clean_text_for_database(text)
             
         except Exception as e:
             raise Exception(f"Error extracting text from PDF: {str(e)}")
@@ -76,7 +77,7 @@ class ResumeParser:
                         text += cell.text + " "
                     text += "\n"
             
-            return text.strip()
+            return clean_text_for_database(text)
             
         except Exception as e:
             raise Exception(f"Error extracting text from DOCX: {str(e)}")
@@ -98,13 +99,13 @@ class ResumeParser:
             for encoding in encodings:
                 try:
                     text = file_content.decode(encoding)
-                    return text.strip()
+                    return clean_text_for_database(text)
                 except UnicodeDecodeError:
                     continue
             
             # If all encodings fail, use utf-8 with error handling
             text = file_content.decode('utf-8', errors='ignore')
-            return text.strip()
+            return clean_text_for_database(text)
             
         except Exception as e:
             raise Exception(f"Error extracting text from TXT: {str(e)}")
