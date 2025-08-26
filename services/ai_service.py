@@ -1,22 +1,21 @@
 """
-AI service for JD generation and resume ranking using OpenAI GPT
+AI service for JD generation and resume ranking using Anthropic Claude
 """
 
 import os
 import json
 from typing import Dict, List, Optional
-from openai import OpenAI
+from anthropic import Anthropic
 
-# the newest OpenAI model is "gpt-4o" which was released May 13, 2024.
-# do not change this unless explicitly requested by the user
-OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY")
-if not OPENAI_API_KEY:
-    print("Warning: OPENAI_API_KEY environment variable not set. AI features will not work.")
+# Using Anthropic Claude API as configured in the system
+ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY")
+if not ANTHROPIC_API_KEY:
+    print("Warning: ANTHROPIC_API_KEY environment variable not set. AI features will not work.")
     client = None
 else:
-    client = OpenAI(api_key=OPENAI_API_KEY)
+    client = Anthropic(api_key=ANTHROPIC_API_KEY)
 
-DEFAULT_MODEL_STR = "gpt-4o"
+DEFAULT_MODEL_STR = "claude-3-5-sonnet-20241022"
 
 class AIService:
     """Service class for AI-powered recruitment features"""
@@ -36,7 +35,7 @@ class AIService:
             Generated job description as string
         """
         if not self.client:
-            raise Exception("OpenAI API key not configured. Please set OPENAI_API_KEY environment variable.")
+            raise Exception("Anthropic API key not configured. Please set ANTHROPIC_API_KEY environment variable.")
         
         try:
             prompt = f"""
@@ -66,7 +65,7 @@ class AIService:
             Make it engaging and professional while maintaining all the provided information.
             """
             
-            response = self.client.chat.completions.create(
+            response = self.client.messages.create(
                 model=self.model,
                 max_tokens=2000,
                 messages=[
@@ -74,7 +73,7 @@ class AIService:
                 ]
             )
             
-            return response.choices[0].message.content or "No job description generated"
+            return response.content[0].text or "No job description generated"
             
         except Exception as e:
             raise Exception(f"Error generating job description: {str(e)}")
@@ -99,7 +98,7 @@ class AIService:
                 "education_match": 0,
                 "cultural_fit": 0,
                 "strengths": [],
-                "weaknesses": ["OpenAI API key not configured"],
+                "weaknesses": ["Anthropic API key not configured"],
                 "recommendation": "NOT_RECOMMENDED",
                 "summary": "AI ranking unavailable - API key not configured"
             }
